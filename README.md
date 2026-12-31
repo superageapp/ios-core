@@ -23,7 +23,7 @@ It does not import HealthKit, request permissions, collect health data, store pe
 For released builds, pin an exact version so algorithm updates cannot change results through package resolution alone:
 
 ```swift
-.package(url: "https://github.com/superageapp/ios-core.git", exact: "0.5.0")
+.package(url: "https://github.com/superageapp/ios-core.git", exact: "0.6.0")
 ```
 
 Use `main` only for unreleased development and preview integration:

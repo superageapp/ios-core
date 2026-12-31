@@ -31,6 +31,7 @@ public enum FitnessAgeMetricDefinitions {
         .init(metricId: "stair_descent_speed", domain: .activity, nominalLocalWeight: 0.04, affectsAlgorithm: true, requiresObservedData: true),
         .init(metricId: "sleeping_wrist_temperature", domain: .recovery, nominalLocalWeight: 0.15, affectsAlgorithm: true, requiresObservedData: true),
         .init(metricId: "blood_glucose", domain: .bodyComposition, nominalLocalWeight: 0.15, affectsAlgorithm: true, requiresObservedData: true),
+        .init(metricId: "waist_to_height_ratio", domain: .bodyComposition, nominalLocalWeight: 0.15, affectsAlgorithm: true, requiresObservedData: true),
         .init(metricId: "time_in_daylight", domain: .lifestyle, nominalLocalWeight: 0.10, affectsAlgorithm: true, requiresObservedData: true)
     ]
 

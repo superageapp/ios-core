@@ -57,7 +57,7 @@
         "fitnessAge": 18,
         "metricsUsed": 9,
         "overallScore": 94.23601677628679,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "male_compatibilityV1_18",
       "input": {
@@ -151,7 +151,7 @@
         "fitnessAge": 18,
         "metricsUsed": 9,
         "overallScore": 94.22278677628678,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 19,
@@ -209,7 +209,7 @@
         "fitnessAge": 18,
         "metricsUsed": 9,
         "overallScore": 94.24378677628678,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -269,7 +269,7 @@
         "fitnessAge": 18.74,
         "metricsUsed": 9,
         "overallScore": 97.70051763257577,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "female_compatibilityV1_25",
       "input": {
@@ -363,7 +363,7 @@
         "fitnessAge": 20,
         "metricsUsed": 9,
         "overallScore": 97.68126325757576,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 26,
@@ -421,7 +421,7 @@
         "fitnessAge": 18,
         "metricsUsed": 9,
         "overallScore": 97.71182575757577,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -481,7 +481,7 @@
         "fitnessAge": 20.680690122858728,
         "metricsUsed": 9,
         "overallScore": 94.74654938570636,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "male_evidenceFirst_29",
       "input": {
@@ -575,7 +575,7 @@
         "fitnessAge": 20.215555144742645,
         "metricsUsed": 9,
         "overallScore": 93.92222427628678,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 30,
@@ -633,7 +633,7 @@
         "fitnessAge": 20.953864633815794,
         "metricsUsed": 9,
         "overallScore": 95.23067683092103,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -693,7 +693,7 @@
         "fitnessAge": 22.63,
         "metricsUsed": 9,
         "overallScore": 98.53925575757576,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "female_compatibilityV1_30",
       "input": {
@@ -787,7 +787,7 @@
         "fitnessAge": 22,
         "metricsUsed": 9,
         "overallScore": 97.83407575757576,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 31,
@@ -845,7 +845,7 @@
         "fitnessAge": 23,
         "metricsUsed": 9,
         "overallScore": 98.95340909090909,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -905,7 +905,7 @@
         "fitnessAge": 29.839318181818182,
         "metricsUsed": 9,
         "overallScore": 98.95340909090909,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "female_evidenceFirst_39",
       "input": {
@@ -999,7 +999,7 @@
         "fitnessAge": 29.209318181818183,
         "metricsUsed": 9,
         "overallScore": 98.95340909090909,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 40,
@@ -1057,7 +1057,7 @@
         "fitnessAge": 30.209318181818183,
         "metricsUsed": 9,
         "overallScore": 98.95340909090909,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -1117,7 +1117,7 @@
         "fitnessAge": 33.465084790209794,
         "metricsUsed": 9,
         "overallScore": 97.7661013986014,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "male_custom_40",
       "input": {
@@ -1211,7 +1211,7 @@
         "fitnessAge": 32.83508479020979,
         "metricsUsed": 9,
         "overallScore": 97.7661013986014,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 41,
@@ -1269,7 +1269,7 @@
         "fitnessAge": 33.83508479020979,
         "metricsUsed": 9,
         "overallScore": 97.7661013986014,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -1329,7 +1329,7 @@
         "fitnessAge": 40.63,
         "metricsUsed": 9,
         "overallScore": 99.21113636363636,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "male_compatibilityV1_50",
       "input": {
@@ -1423,7 +1423,7 @@
         "fitnessAge": 40,
         "metricsUsed": 9,
         "overallScore": 98.95340909090909,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 51,
@@ -1481,7 +1481,7 @@
         "fitnessAge": 41,
         "metricsUsed": 9,
         "overallScore": 99.3625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -1541,7 +1541,7 @@
         "fitnessAge": 50.7575,
         "metricsUsed": 9,
         "overallScore": 99.3625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "female_evidenceFirst_60",
       "input": {
@@ -1635,7 +1635,7 @@
         "fitnessAge": 50.1275,
         "metricsUsed": 9,
         "overallScore": 99.3625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 61,
@@ -1693,7 +1693,7 @@
         "fitnessAge": 51.1275,
         "metricsUsed": 9,
         "overallScore": 99.3625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -1753,7 +1753,7 @@
         "fitnessAge": 55.63,
         "metricsUsed": 9,
         "overallScore": 99.480625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "female_compatibilityV1_65",
       "input": {
@@ -1847,7 +1847,7 @@
         "fitnessAge": 55,
         "metricsUsed": 9,
         "overallScore": 99.3625,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 66,
@@ -1905,7 +1905,7 @@
         "fitnessAge": 56,
         "metricsUsed": 9,
         "overallScore": 99.55,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -1965,7 +1965,7 @@
         "fitnessAge": 59.720000000000006,
         "metricsUsed": 9,
         "overallScore": 99.55,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "male_evidenceFirst_69",
       "input": {
@@ -2059,7 +2059,7 @@
         "fitnessAge": 59.09,
         "metricsUsed": 9,
         "overallScore": 99.55,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 70,
@@ -2117,7 +2117,7 @@
         "fitnessAge": 60.09,
         "metricsUsed": 9,
         "overallScore": 99.55,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -2306,7 +2306,7 @@
         "fitnessAge": 26.381446996556527,
         "metricsUsed": 2,
         "overallScore": 77.98170774036792,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "focus_modifier_crossing_30",
       "input": {
@@ -2373,7 +2373,7 @@
         "fitnessAge": 26.887978304924648,
         "metricsUsed": 2,
         "overallScore": 73.50857341200971,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 31,
@@ -2408,7 +2408,7 @@
         "fitnessAge": 25.874915688188402,
         "metricsUsed": 2,
         "overallScore": 82.45484206872614,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       }
     },
     {
@@ -2420,7 +2420,7 @@
         "fitnessAge": 42.875,
         "metricsUsed": 0,
         "overallScore": 50,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "id": "empty_42",
       "input": {
@@ -2456,7 +2456,7 @@
         "fitnessAge": 42,
         "metricsUsed": 0,
         "overallScore": 50,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
       },
       "upperExpected": {
         "chronologicalAge": 43,
@@ -2466,7 +2466,87 @@
         "fitnessAge": 43,
         "metricsUsed": 0,
         "overallScore": 50,
-        "totalPossibleMetrics": 28
+        "totalPossibleMetrics": 29
+      }
+    },
+    {
+      "expected": {
+        "chronologicalAge": 40.5,
+        "confidence": 0.39999999999999997,
+        "difference": -9.25,
+        "domainScores": {
+          "bodyComposition": {
+            "dataQuality": 1,
+            "keyMetrics": {
+              "bodyFatPercentage": 15,
+              "leanMassIndex": 25,
+              "waistToHeightRatio": 0.6
+            },
+            "percentile": 100,
+            "score": 96.25
+          }
+        },
+        "fitnessAge": 31.25,
+        "metricsUsed": 2,
+        "overallScore": 96.25,
+        "totalPossibleMetrics": 29
+      },
+      "id": "fractional_waist_and_inferred_mass",
+      "input": {
+        "metrics": {
+          "bodyFatPercentage": 15,
+          "bodyMassIndex": 31,
+          "height": 200,
+          "leanBodyMass": 100,
+          "leanMassIsEstimated": true,
+          "waistToHeightRatio": 0.6
+        },
+        "profile": {
+          "biologicalSex": "male",
+          "chronologicalAge": 40.5
+        }
+      },
+      "lowerExpected": {
+        "chronologicalAge": 40,
+        "confidence": 0.39999999999999997,
+        "difference": -9.25,
+        "domainScores": {
+          "bodyComposition": {
+            "dataQuality": 1,
+            "keyMetrics": {
+              "bodyFatPercentage": 15,
+              "leanMassIndex": 25,
+              "waistToHeightRatio": 0.6
+            },
+            "percentile": 100,
+            "score": 96.25
+          }
+        },
+        "fitnessAge": 30.75,
+        "metricsUsed": 2,
+        "overallScore": 96.25,
+        "totalPossibleMetrics": 29
+      },
+      "upperExpected": {
+        "chronologicalAge": 41,
+        "confidence": 0.39999999999999997,
+        "difference": -9.25,
+        "domainScores": {
+          "bodyComposition": {
+            "dataQuality": 1,
+            "keyMetrics": {
+              "bodyFatPercentage": 15,
+              "leanMassIndex": 25,
+              "waistToHeightRatio": 0.6
+            },
+            "percentile": 100,
+            "score": 96.25
+          }
+        },
+        "fitnessAge": 31.75,
+        "metricsUsed": 2,
+        "overallScore": 96.25,
+        "totalPossibleMetrics": 29
       }
     }
   ],

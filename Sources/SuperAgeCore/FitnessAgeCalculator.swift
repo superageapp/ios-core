@@ -69,7 +69,7 @@ public struct FitnessAgeCalculator: Sendable {
         return interpolate(lowerResult, upperResult, fraction: fraction, age: age)
     }
 
-    // Integer anchors retain the complete pre-0.5.0 algorithm and rounding order.
+    // Apply the same observation and weighting rules at both integer anchors.
     private func calculateIntegerAge(_ input: FitnessAgeInput, age: Int) -> FitnessAgeResult {
         let filteredMetrics = input.metrics.filteringDisabledMetricIds(
             input.profile.effectiveDisabledMetricIds
@@ -89,14 +89,20 @@ public struct FitnessAgeCalculator: Sendable {
             profile: input.profile,
             configuration: input.configuration
         )
-        let fitnessAge = FitnessAgeScoreAggregator.fitnessAge(
+        let onlyWaist = domainScores[.bodyComposition]?.keyMetrics["waistToHeightRatio"] != nil
+            && domainScores[.bodyComposition]?.keyMetrics.count == 1
+            && FitnessAgeScoreAggregator.effectiveDomainWeights(
+                domainScores: domainScores, configuration: input.configuration
+            ).values.allSatisfy { $0 == 0 }
+        let fitnessAge = onlyWaist ? Double(age) : FitnessAgeScoreAggregator.fitnessAge(
             score: overallScore,
             chronologicalAge: age,
             confidence: confidence,
             configuration: input.configuration
         )
         let metricsUsed = FitnessAgeInstrumentCatalog.observedInstrumentCount(
-            domainScores: domainScores
+            domainScores: domainScores,
+            leanMassIsEstimated: filteredMetrics.leanMassIsEstimated == true
         )
         let totalPossibleMetrics = FitnessAgeInstrumentCatalog.possibleInstrumentCount(
             profile: input.profile

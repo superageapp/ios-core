@@ -389,6 +389,31 @@
           "mobilityContext" : "ambulatory"
         }
       }
+    },
+    {
+      "expected" : {
+        "confidence" : 0.64,
+        "domainScores" : {
+          "bodyComposition" : 0,
+          "cardiovascular" : 100,
+          "lifestyle" : 100
+        },
+        "fitnessAge" : 30.885245901639344,
+        "overallScore" : 95.57377049180327
+      },
+      "id" : "waist_cap_three_domains",
+      "input" : {
+        "metrics" : {
+          "averageHeartRate" : 60,
+          "bodyMassIndex" : 31,
+          "isSmoker" : false,
+          "waistToHeightRatio" : 0.9
+        },
+        "profile" : {
+          "biologicalSex" : "male",
+          "chronologicalAge" : 40
+        }
+      }
     }
   ]
 }

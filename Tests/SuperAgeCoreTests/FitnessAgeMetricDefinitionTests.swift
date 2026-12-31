@@ -33,6 +33,7 @@ struct FitnessAgeMetricDefinitionTests {
             "stair_descent_speed": (.activity, 0.04),
             "sleeping_wrist_temperature": (.recovery, 0.15),
             "blood_glucose": (.bodyComposition, 0.15),
+            "waist_to_height_ratio": (.bodyComposition, 0.15),
             "time_in_daylight": (.lifestyle, 0.10)
         ]
 

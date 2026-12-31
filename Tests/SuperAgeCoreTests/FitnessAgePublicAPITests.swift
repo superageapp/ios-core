@@ -4,6 +4,29 @@ import SuperAgeCore
 
 @Suite("FitnessAge public API")
 struct FitnessAgePublicAPITests {
+    @Test("Waist and lean provenance survive Codable and default safely for 0.5.0 input")
+    func compositionPayloads() throws {
+        let legacy = try JSONDecoder().decode(
+            FitnessAgeMetrics.self, from: Data(#"{"leanBodyMass":65,"height":175}"#.utf8)
+        )
+        #expect(legacy.leanMassIsEstimated == nil && legacy.waistToHeightRatio == nil)
+        let input = FitnessAgeMetrics(
+            bodyFatPercentage: 20, leanBodyMass: 64, height: 175,
+            bodyMassIndex: 30, waistToHeightRatio: 0.55, leanMassIsEstimated: true
+        )
+        let data = try JSONEncoder().encode(input)
+        #expect(try JSONDecoder().decode(FitnessAgeMetrics.self, from: data) == input)
+        let result = FitnessAgeCalculator().calculate(.init(
+            profile: .init(chronologicalAge: 46, biologicalSex: .male),
+            metrics: input
+        ))
+        #expect(result.effectiveDomainWeights()[.bodyComposition] == 1)
+        #expect(result.bodyCompositionWeights == [
+            "bodyFatPercentage": 0.60, "leanMassIndex": 0.25, "waistToHeightRatio": 0.15
+        ])
+        #expect(result.metricsUsed == 2)
+    }
+
     @Test("calculator returns deterministic result for normalized Apple Health input")
     func calculatorReturnsDeterministicResult() {
         let input = FitnessAgeInput(
