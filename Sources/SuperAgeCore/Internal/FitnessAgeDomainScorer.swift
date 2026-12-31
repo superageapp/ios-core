@@ -259,63 +259,52 @@ struct FitnessAgeDomainScorer {
         age: Int,
         sex: FitnessAgeScoring.ReferenceSex
     ) -> FitnessAgeDomainScore? {
-        var score = 0.0
-        var totalWeight = 0.0
-        var keyMetrics: [String: Double] = [:]
-
-        var hasBMI = false
-        if let bodyMassIndex = metrics.bodyMassIndex, bodyMassIndex > 0 {
-            score += FitnessAgeScoring.scoreBMI(bodyMassIndex: bodyMassIndex, age: age) * 0.5
-            totalWeight += 0.5
-            keyMetrics["bodyMassIndex"] = bodyMassIndex
-            hasBMI = true
+        var observations: [String: Double] = [:]
+        var scores: [(String, Double)] = []
+        if let fat = metrics.bodyFatPercentage, fat > 0, fat < 100 {
+            observations["bodyFatPercentage"] = fat
+            scores.append(("bodyFatPercentage", FitnessAgeScoring.scoreBodyFatPercentage(
+                bodyFat: fat, age: age, sex: sex
+            )))
         }
 
-        var hasBodyFat = false
-        if let bodyFatPercentage = metrics.bodyFatPercentage, bodyFatPercentage > 0 {
-            let bodyFatWeight = hasBMI ? 0.35 : 0.6
-            score += FitnessAgeScoring.scoreBodyFatPercentage(
-                bodyFat: bodyFatPercentage,
-                age: age,
-                sex: sex
-            ) * bodyFatWeight
-            totalWeight += bodyFatWeight
-            keyMetrics["bodyFatPercentage"] = bodyFatPercentage
-            hasBodyFat = true
+        if let mass = metrics.leanBodyMass, mass.isFinite, mass > 0,
+           let height = metrics.height, height.isFinite, height > 0 {
+            let metres = height / 100
+            let index = mass / (metres * metres)
+            if index.isFinite, index > 0 {
+                observations["leanMassIndex"] = index
+                scores.append(("leanMassIndex", FitnessAgeScoring.scoreLeanMassIndex(
+                    leanMassIndex: index, age: age, sex: sex
+                )))
+            }
         }
 
-        if let leanBodyMass = metrics.leanBodyMass,
-           let height = metrics.height,
-           leanBodyMass > 0,
-           height > 0 {
-            let heightInMeters = height / 100
-            let leanMassIndex = leanBodyMass / (heightInMeters * heightInMeters)
-            let leanMassWeight = hasBMI && hasBodyFat ? 0.15 : 0.25
-            score += FitnessAgeScoring.scoreLeanMassIndex(
-                leanMassIndex: leanMassIndex,
-                age: age,
-                sex: sex
-            ) * leanMassWeight
-            totalWeight += leanMassWeight
-            keyMetrics["leanMassIndex"] = leanMassIndex
+        if let ratio = metrics.waistToHeightRatio,
+           let score = FitnessAgeScoring.scoreWaistToHeightRatio(ratio) {
+            observations["waistToHeightRatio"] = ratio
+            scores.append(("waistToHeightRatio", score))
         }
 
-        if let bloodGlucose = metrics.bloodGlucose,
-           bloodGlucose > 0,
-           let weight = opportunisticWeight(for: "blood_glucose") {
-            score += FitnessAgeScoring.scoreBloodGlucose(bloodGlucose) * weight
-            totalWeight += weight
-            keyMetrics["bloodGlucose"] = bloodGlucose
+        // Check before adding glucose, which does not displace BMI.
+        if observations.isEmpty, let bmi = metrics.bodyMassIndex, bmi.isFinite, bmi > 0 {
+            observations["bodyMassIndex"] = bmi
+            scores.append(("bodyMassIndex", FitnessAgeScoring.scoreBMI(bodyMassIndex: bmi, age: age)))
+        }
+        if let glucose = metrics.bloodGlucose, glucose.isFinite, glucose > 0 {
+            observations["bloodGlucose"] = glucose
+            scores.append(("bloodGlucose", FitnessAgeScoring.scoreBloodGlucose(glucose)))
         }
 
-        guard totalWeight > 0 else { return nil }
-
-        let finalScore = score / totalWeight
-
+        guard !scores.isEmpty else { return nil }
+        let weights = BodyCompositionWeights(observations: observations).metricWeights
+        let score = scores.reduce(0.0) { total, observation in
+            total + observation.1 * (weights[observation.0] ?? 0)
+        }
         return FitnessAgeDomainScore(
-            score: finalScore,
-            percentile: estimatedRelativeStanding(score: finalScore),
-            keyMetrics: keyMetrics
+            score: score,
+            percentile: estimatedRelativeStanding(score: score),
+            keyMetrics: observations
         )
     }
 

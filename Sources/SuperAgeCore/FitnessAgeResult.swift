@@ -66,6 +66,21 @@ public struct FitnessAgeResult: Codable, Equatable, Sendable {
     /// after removing disabled metric IDs and excluded domains.
     public var totalPossibleMetrics: Int
 
+    /// Fractions of the effective body composition score by key metric.
+    /// Multiply by the effective domain weight for overall contributions.
+    public var bodyCompositionWeights: [String: Double] {
+        guard let composition = domainScores[.bodyComposition] else { return [:] }
+        return BodyCompositionWeights(observations: composition.keyMetrics).metricWeights
+    }
+
+    /// Overall fractions after capping partial waist evidence and redistributing
+    /// unused weight. Supply the same configuration used for calculation.
+    public func effectiveDomainWeights(
+        configuration: FitnessAgeConfiguration = .default
+    ) -> [FitnessAgeDomain: Double] {
+        FitnessAgeScoreAggregator.effectiveDomainWeights(domainScores: domainScores, configuration: configuration)
+    }
+
     /// `fitnessAge - chronologicalAge`; negative values mean a younger Fitness Age.
     public var difference: Double {
         fitnessAge - chronologicalAge

@@ -42,11 +42,9 @@ absent observations and never become score zero. Counts and presence depend on
 the observations, disabled metrics, excluded domains and mobility context, which
 are identical at both integer anchors.
 
-At integer ages, evaluate only the existing integer algorithm. Its formulas,
-weights, confidence rules, rounding order and mapping caps are unchanged. This
-preserves exact integer results in `evidenceFirst`, `compatibilityV1` and `custom`
-modes while distributing every birthday/reference-band change over the preceding
-year. Interpolation happens on complete Fitness Age results, including the
+An integer age uses one calculation under the current version's rules. The
+same body composition rules apply at both anchors for a fractional age.
+Interpolation happens on complete Fitness Age results, including the
 compatibility mapping's nonlinearity and caps; mapping an interpolated score
 again would produce a different algorithm. This smooths output values, not
 their derivatives: the daily slope may change at an integer age.
@@ -61,11 +59,18 @@ public age property must now accept `Double`; integer initializer overloads are
 retained for callers that already hold whole-year ages.
 
 The change follows [Algorithm RFC #7](https://github.com/superageapp/ios-core/issues/7).
-Continuous-age fixture expectations were produced independently by compiling
+The original continuous-age score expectations were produced independently by compiling
 the app-pinned integer implementation at revision
 `e1fec4603e67e63532c2c880105f68353b8fad84` and blending its outputs. Exact integer
 parity and tests at every birthday from 19 to 90 cover both sex references and
 all mapping modes, including age bands, mapping caps and confidence changes.
+
+Version 0.6.0 updates the enabled instrument count where waist measurement is
+available. Its additional fractional fixture uses scores of 100, 100 and 75
+for body fat, inferred lean mass index and waist respectively, giving 96.25
+at both anchors and two independent instruments. The new integer fixture
+checks the three-domain budget with a zero-scoring waist and two domains at
+100. Its expected overall score is `100 × (1 − 0.15 × 0.18 / 0.61)`.
 
 The default domain weights are:
 
@@ -96,7 +101,9 @@ Custom configured domain weights are sanitized during aggregation:
 sanitizedWeight = min(0.40, max(0.0, configuredWeightOrDefault))
 ```
 
-Only present domains participate in the final weighted average. If no domain has a score, the overall score defaults to `50`.
+Only present domains participate in the weighted average. The partial waist
+rule below limits how much budget may be assigned to that observation. If no
+domain has a score, the overall score defaults to `50`.
 
 ## Algorithm Modes
 
@@ -159,9 +166,11 @@ Metric IDs are exact strings; unrecognized IDs are ignored.
 | `sleep` | `sleepHours`, `sleepScore`, and the synthetic sleep fallback |
 | `sleeping_wrist_temperature` | `sleepingWristTemperatureDeviation` |
 | `bmi` | `bodyMassIndex` |
-| `body_fat` | `bodyFatPercentage` |
+| `body_fat` | `bodyFatPercentage` and inferred lean mass |
+| `weight` | Inferred lean mass |
 | `lean_mass` | `leanBodyMass` |
-| `height` | `height` |
+| `height` | `height` and `waistToHeightRatio` |
+| `waist_to_height_ratio` | `waistToHeightRatio` |
 | `blood_glucose` | `bloodGlucose` |
 | `smoking_status` | `isSmoker` |
 | `walking_steadiness` | `walkingSteadiness` |
@@ -264,20 +273,56 @@ domainScore = sum(metricScore * localWeight) / sum(observedLocalWeights)
 
 ### Body Composition
 
-| Metric | Input field | Local weight |
+Starting with 0.6.0 ([Algorithm RFC #9](https://github.com/superageapp/ios-core/issues/9)),
+a valid body fat percentage, lean mass index or independent waist-to-height
+ratio excludes BMI from scoring and observed instrument counts. Glucose is
+independent and does not displace BMI. A measured score of zero still counts.
+
+The host applies consent, eligibility, provenance and freshness checks before
+supplying observations. The reference host uses a 30-day window based on
+the original observation time. An automatic resave does not renew that date.
+The host supplies a dedicated waist measurement or confirmed import, excluding
+a circumference already used for a tape-based fat estimate. It divides waist
+by height in matching units. A precomputed ratio remains usable without the
+raw lengths unless the height or ratio preference is disabled.
+
+| Metric | Accepted input | Base weight |
 | --- | --- | ---: |
-| Body mass index | `bodyMassIndex` | 0.50 |
-| Body fat percentage when BMI is present | `bodyFatPercentage` | 0.35 |
-| Body fat percentage when BMI is absent | `bodyFatPercentage` | 0.60 |
-| Lean mass index when BMI and body fat are present | `leanBodyMass` + `height` | 0.15 |
-| Lean mass index otherwise | `leanBodyMass` + `height` | 0.25 |
-| Blood glucose | `bloodGlucose` | 0.15 |
+| BMI fallback | Positive finite `bodyMassIndex` | 0.50 |
+| Body fat | `bodyFatPercentage` strictly between 0 and 100 | 0.60 |
+| Lean mass index | Positive finite `leanBodyMass` in kg divided by the square of `height` in metres (input in cm) | 0.25 |
+| Blood glucose | Positive finite `bloodGlucose` in mg/dL | 0.15 |
+| Waist-to-height ratio | Finite `waistToHeightRatio` of at least 0.40 | At most 0.15 |
 
-Lean mass index is derived as:
+A host that derives lean mass from a matched same-day weight and fat percentage
+sets `leanMassIsEstimated` to true. This preserves the lean index score while
+excluding it from independent instrument counts. Omitted provenance retains
+legacy counting. A new measurement of weight alone supplies no new fat evidence.
 
-```text
-leanMassIndex = leanBodyMassKg / (heightMeters * heightMeters)
-```
+Without waist evidence, divide each available base weight by their sum.
+For example, fat and lean index alone have relative weights of 60 to 25.
+With waist evidence and one or both of these tissue measures, first reserve
+glucose's normalized fraction `g = 0.15 / (0.15 + availableFatWeight + availableLeanWeight)`
+if observed, or zero otherwise. Allocate 15% of the remainder to waist.
+Split the other 85% between the available tissue measures in proportion to
+their base weights. With all three body measures and no glucose, this gives
+60% fat, 25% lean index and 15% waist.
+
+With waist and neither tissue measure, use the ordinary normalized composition
+budget B. Allocate 15% of B to waist alone. With glucose also present, allocate
+15% of B to glucose and 12.75% of B to waist. Redistribute the unused part of B
+among the other observed domains in proportion to their sanitized weights.
+With all five default domains, waist alone receives 2.7% of the overall score
+and the other domains receive 97.3%. Without any other positively weighted
+domain, an isolated waist reading leaves age unchanged and overall score at 50.
+If glucose is present in that case, the unallocated fraction scores a neutral 50.
+
+For current outputs, `FitnessAgeResult.effectiveDomainWeights(configuration:)`
+returns the resulting domain fractions. Pass the original configuration.
+Multiply the composition fraction by `result.bodyCompositionWeights[key]` to
+obtain that metric's overall contribution. The local waist fraction can be 1
+when it is the only composition measure because the effective domain budget
+has already been reduced. Preserve older outputs under their original method.
 
 ### Lifestyle
 
@@ -305,6 +350,7 @@ The following Apple Health-derived metrics are opportunistic: they affect the al
 | `stair_descent_speed` | `activity` | 0.04 |
 | `sleeping_wrist_temperature` | `recovery` | 0.15 |
 | `blood_glucose` | `bodyComposition` | 0.15 |
+| `waist_to_height_ratio` | `bodyComposition` | 0.15 maximum |
 | `time_in_daylight` | `lifestyle` | 0.10 |
 
 ## Methodology Source Anchors
@@ -317,7 +363,8 @@ uses package-specific interpolation to convert observations into a common
 | --- | --- | --- |
 | Maximum heart rate | Tanaka, Monahan, and Seals age-predicted HRmax equation: https://pubmed.ncbi.nlm.nih.gov/11153730/ | Percentage bands and age adjustment |
 | Physical activity | WHO adult physical activity recommendations: https://www.ncbi.nlm.nih.gov/books/NBK566046/ | Daily exercise-time scoring and activity-domain weights |
-| BMI | CDC adult BMI categories and screening limitation: https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html | Smooth scoring inside and outside category thresholds |
+| BMI | [CDC adult BMI categories](https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html) and [limitations of BMI](https://www.cdc.gov/bmi/about/index.html) | Fallback eligibility and smooth scoring inside and outside category thresholds |
+| Waist-to-height ratio | [NICE NG246, recommendations 1.9.8 and 1.9.12–15](https://www.nice.org.uk/guidance/ng246/resources/overweight-and-obesity-management-pdf-66143959958725#page=35) uses this ratio alongside BMI in adults with BMI below 35 to assess central adiposity. | The choice to exclude BMI, the scoring curve and the 15% cap are specific to this model. |
 | Blood pressure | American Heart Association blood pressure categories: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings | Score levels and age adjustment |
 | VO2 max | FRIEND Registry cardiorespiratory fitness reference standards: https://pmc.ncbi.nlm.nih.gov/articles/PMC4919021/ | Decade buckets and interpolation between bands |
 | Six-minute walk distance | Apple HealthKit six-minute walk distance behavior: https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifiersixminutewalktestdistance | Age bands and activity-domain weighting |
@@ -384,8 +431,12 @@ Some curves apply an age adjustment multiplier and clamp to `0...100`:
 
 ### Body Composition Curves
 
+The waist curve and contribution cap are package scoring choices. They have
+no established clinical interpretation as a change in age.
+
 | Metric | Curve summary |
 | --- | --- |
+| Waist-to-height ratio | Values below 0.40 are omitted. Score 100 through 0.50, then `max(0, 100 - 250 × (ratio - 0.50))`. The curve gives 75 at 0.60 and 0 at and above 0.90. |
 | Body mass index | Healthy range is 18.5...25.0 through age 65 and 20.0...27.0 after 65. Ideal is 22. Score is 100 within 1 BMI point of ideal, otherwise at least 95 within the healthy range. Above the upper healthy bound, score grades linearly to 60 at BMI 30, then to 35 at BMI 35, then continues downward with floor 0. Below the lower healthy bound, score grades from 75 at BMI 17 to the healthy floor score, then continues downward with floor 0. |
 | Body fat percentage | Healthy ranges by age and sex: male 8...19, 11...22, 13...25, 15...28; female 16...24, 18...27, 21...30, 23...33. Score is 100 inside range, otherwise `100 - deviationFromNearestBound * 3` with floor 0. |
 | Lean mass index | Target is 18 for male reference curves and 14 for female reference curves. `adjustedTarget = target * max(0.8, 1 - (age - 30) * 0.005)`. Score is `(leanMassIndex / adjustedTarget) * 85`, clamped to 0...100. |
@@ -414,7 +465,7 @@ Each `FitnessAgeDomainScore` carries two auxiliary fields:
 `FitnessAgeResult` also reports instrument counts:
 
 - `metricsUsed` is the number of distinct physical instruments observed across scored domains. The blood pressure pair counts as one instrument, the sleep inputs share one instrument, the step- and energy-derived lifestyle composites count toward their source step and energy instruments, and derived values such as mean arterial pressure or the synthetic sleep fallback do not count.
-- `totalPossibleMetrics` is the number of physical instruments that could have been observed for the input, after removing disabled metric IDs and excluded domains. With no exclusions it is `28`.
+- `totalPossibleMetrics` is the number of physical instruments that could have been observed for the input, after removing disabled metric IDs and excluded domains. With no exclusions the catalog contains `29` slots, including the independent waist measurement. This count reflects enabled capabilities. A fallback BMI can remain enabled even when a more specific observation displaces it.
 
 ## Overall Score, Confidence, and Fitness Age
 
@@ -423,6 +474,12 @@ Overall score uses weighted present-domain normalization. Domain scores are not 
 ```text
 overallScore = sum(domainScore * sanitizedDomainWeight) / sum(presentSanitizedDomainWeights)
 ```
+
+Apply the partial waist allocation described above after normalizing present
+domain weights. Confidence uses the observed domains separately from effective
+weights. Inferred lean mass cannot add an instrument or a confidence bonus.
+A change in the composition score can move a focus domain across the existing
+80-point threshold and thereby affect confidence.
 
 Confidence combines domain completeness and data quality:
 

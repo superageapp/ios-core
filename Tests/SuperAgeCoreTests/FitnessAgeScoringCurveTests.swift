@@ -3,6 +3,25 @@ import Testing
 
 @Suite("FitnessAge scoring curves")
 struct FitnessAgeScoringCurveTests {
+    @Test("Waist ratio uses a continuous ramp and retains observed zero scores")
+    func waistRatio() throws {
+        let score = FitnessAgeScoring.scoreWaistToHeightRatio
+        for value in [Double.nan, .infinity, -.infinity, -1, 0, 0.4.nextDown] {
+            #expect(score(value) == nil)
+        }
+        #expect(score(0.40) == 100)
+        #expect(score(0.50) == 100)
+        #expect(score(0.60) == 75)
+        #expect(abs(try #require(score(0.70)) - 50) < 1e-10)
+        #expect(score(0.90) == 0)
+        #expect(score(1.20) == 0)
+        for point in [0.50, 0.60, 0.70, 0.90] {
+            let before = try #require(score(point - 1e-8))
+            let after = try #require(score(point + 1e-8))
+            #expect(before >= after && before - after < 0.000006)
+        }
+    }
+
     @Test("resting heart rate below 40 is not scored as perfect fitness")
     func restingHeartRateBelowFortyIsNotScoredAsPerfect() {
         let severeBradycardia = FitnessAgeScoring.scoreRestingHeartRate(heartRate: 25, age: 40, sex: .male)

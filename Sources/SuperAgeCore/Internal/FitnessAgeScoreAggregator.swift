@@ -1,10 +1,50 @@
 import Foundation
 
 enum FitnessAgeScoreAggregator {
+    static func effectiveDomainWeights(
+        domainScores: [FitnessAgeDomain: FitnessAgeDomainScore],
+        configuration: FitnessAgeConfiguration
+    ) -> [FitnessAgeDomain: Double] {
+        let domains = FitnessAgeDomain.allCases.filter { domainScores[$0] != nil }
+        let weights = baseWeights(configuration: configuration)
+        let total = domains.reduce(0.0) { $0 + (weights[$1] ?? 0) }
+        guard total > 0 else { return [:] }
+        var result = Dictionary(uniqueKeysWithValues: domains.map { ($0, (weights[$0] ?? 0) / total) })
+        guard let composition = domainScores[.bodyComposition],
+              composition.keyMetrics["waistToHeightRatio"] != nil,
+              let budget = result[.bodyComposition], budget > 0 else { return result }
+
+        let allocation = BodyCompositionWeights(observations: composition.keyMetrics)
+        guard allocation.budgetShare < 1 else { return result }
+        let otherDomains = domains.filter { $0 != .bodyComposition }
+        let otherWeight = otherDomains.reduce(0.0) { $0 + (weights[$1] ?? 0) }
+        if otherWeight == 0, composition.keyMetrics["bloodGlucose"] == nil {
+            // Waist alone cannot support an age estimate.
+            result[.bodyComposition] = 0
+            return result
+        }
+        let allocated = budget * allocation.budgetShare
+        result[.bodyComposition] = allocated
+        if otherWeight > 0 {
+            for domain in otherDomains {
+                result[domain] = (1 - allocated) * (weights[domain] ?? 0) / otherWeight
+            }
+        }
+        return result
+    }
+
     static func weightedScore(
         domainScores: [FitnessAgeDomain: FitnessAgeDomainScore],
         configuration: FitnessAgeConfiguration
     ) -> Double {
+        if domainScores[.bodyComposition]?.keyMetrics["waistToHeightRatio"] != nil {
+            let effective = effectiveDomainWeights(domainScores: domainScores, configuration: configuration)
+            // Unallocated budget stays neutral when no other domain can receive it.
+            return FitnessAgeDomain.allCases.reduce(50.0) { score, domain in
+                score + ((domainScores[domain]?.score ?? 50) - 50) * (effective[domain] ?? 0)
+            }
+        }
+
         let weights = baseWeights(configuration: configuration)
         var totalScore = 0.0
         var totalWeight = 0.0

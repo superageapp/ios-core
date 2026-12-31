@@ -6,6 +6,19 @@ Algorithm changes must note affected metrics, formulas, weights, confidence logi
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-31
+
+### Changed
+
+- [Algorithm RFC #9](https://github.com/superageapp/ios-core/issues/9) makes BMI a scoring fallback. Body fat, lean mass index or a qualified waist-to-height ratio excludes BMI. Fat and lean index retain their relative weights of 60 to 25, and glucose retains its normalized share alongside either tissue measure. Profiles with both BMI and specific observations can move in either direction at both integer and fractional ages. The mapping and confidence formulas remain unchanged. A composition score crossing 80 can change the existing focus-domain confidence bonus.
+- Waist-to-height ratio scores 100 between 0.40 and 0.50 and declines by 250 points per unit above 0.50, reaching zero at 0.90. Lower and non-finite ratios are omitted. Waist receives at most 15% of the ordinary normalized composition budget. Unused budget is redistributed proportionally among other present domains. An isolated waist observation cannot change age.
+- The independent waist measurement adds one enabled instrument to the catalog, bringing the unrestricted total to 29. A displaced BMI and estimated lean mass are excluded from observed instrument counts. The continuous golden cases reflect the updated catalog size. New integer and fractional fixtures cover partial waist allocation and inferred lean mass.
+
+### Added
+
+- Optional `FitnessAgeMetrics.waistToHeightRatio` and `leanMassIsEstimated` inputs, with backward-compatible decoding. The host qualifies the observations and respects measurement dates. Disabling `waist_to_height_ratio` or `height` excludes the ratio.
+- `FitnessAgeResult.effectiveDomainWeights(configuration:)` and `bodyCompositionWeights` expose the allocation used for score explanations.
+
 ## 0.5.0 - 2026-10-05
 
 ### Changed

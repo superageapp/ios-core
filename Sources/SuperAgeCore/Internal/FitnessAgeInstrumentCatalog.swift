@@ -51,6 +51,7 @@ enum FitnessAgeInstrumentCatalog {
         Slot(domains: [.bodyComposition], disablingMetricIds: ["bmi"], keyMetricKeys: ["bodyMassIndex"]),
         Slot(domains: [.bodyComposition], disablingMetricIds: ["body_fat"], keyMetricKeys: ["bodyFatPercentage"]),
         Slot(domains: [.bodyComposition], disablingMetricIds: ["lean_mass", "height"], keyMetricKeys: ["leanMassIndex"]),
+        Slot(domains: [.bodyComposition], disablingMetricIds: ["waist_to_height_ratio", "height"], keyMetricKeys: ["waistToHeightRatio"]),
         Slot(domains: [.bodyComposition], disablingMetricIds: ["blood_glucose"], keyMetricKeys: ["bloodGlucose"]),
         Slot(domains: [.lifestyle], disablingMetricIds: ["smoking_status"], keyMetricKeys: ["smoking_status"]),
         Slot(domains: [.lifestyle], disablingMetricIds: ["walking_steadiness"], keyMetricKeys: ["walking_steadiness"]),
@@ -72,9 +73,11 @@ enum FitnessAgeInstrumentCatalog {
 
     /// The number of distinct instruments observed in the given domain scores.
     static func observedInstrumentCount(
-        domainScores: [FitnessAgeDomain: FitnessAgeDomainScore]
+        domainScores: [FitnessAgeDomain: FitnessAgeDomainScore],
+        leanMassIsEstimated: Bool = false
     ) -> Int {
-        let observedKeys = Set(domainScores.values.flatMap { $0.keyMetrics.keys })
+        var observedKeys = Set(domainScores.values.flatMap { $0.keyMetrics.keys })
+        if leanMassIsEstimated { observedKeys.remove("leanMassIndex") }
 
         return slots.filter { slot in
             !slot.keyMetricKeys.isDisjoint(with: observedKeys)

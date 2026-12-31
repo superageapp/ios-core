@@ -50,6 +50,10 @@ public struct FitnessAgeMetrics: Codable, Equatable, Sendable {
     public var bodyFatPercentage: Double?
     /// Lean body mass in kilograms.
     public var leanBodyMass: Double?
+    /// True for mass inferred from other observations. Nil retains legacy coverage.
+    public var leanMassIsEstimated: Bool?
+    /// Independent, qualified waist circumference divided by height in matching units.
+    public var waistToHeightRatio: Double?
     /// Height in centimeters.
     public var height: Double?
     /// Body mass index in kg/m^2.
@@ -99,7 +103,9 @@ public struct FitnessAgeMetrics: Codable, Equatable, Sendable {
         walkingAsymmetry: Double? = nil,
         walkingDoubleSupport: Double? = nil,
         isSmoker: Bool? = nil,
-        timeInDaylight: Double? = nil
+        timeInDaylight: Double? = nil,
+        waistToHeightRatio: Double? = nil,
+        leanMassIsEstimated: Bool? = nil
     ) {
         self.restingHeartRate = restingHeartRate
         self.vo2Max = vo2Max
@@ -124,6 +130,8 @@ public struct FitnessAgeMetrics: Codable, Equatable, Sendable {
         self.sleepingWristTemperatureDeviation = sleepingWristTemperatureDeviation
         self.bodyFatPercentage = bodyFatPercentage
         self.leanBodyMass = leanBodyMass
+        self.leanMassIsEstimated = leanMassIsEstimated
+        self.waistToHeightRatio = waistToHeightRatio
         self.height = height
         self.bodyMassIndex = bodyMassIndex
         self.bloodGlucose = bloodGlucose
@@ -158,6 +166,8 @@ public struct FitnessAgeMetrics: Codable, Equatable, Sendable {
         case sleepingWristTemperatureDeviation
         case bodyFatPercentage
         case leanBodyMass
+        case leanMassIsEstimated
+        case waistToHeightRatio
         case height
         case bodyMassIndex
         case bloodGlucose
@@ -193,6 +203,8 @@ public struct FitnessAgeMetrics: Codable, Equatable, Sendable {
         sleepingWristTemperatureDeviation = try container.decodeIfPresent(Double.self, forKey: .sleepingWristTemperatureDeviation)
         bodyFatPercentage = try container.decodeIfPresent(Double.self, forKey: .bodyFatPercentage)
         leanBodyMass = try container.decodeIfPresent(Double.self, forKey: .leanBodyMass)
+        leanMassIsEstimated = try container.decodeIfPresent(Bool.self, forKey: .leanMassIsEstimated)
+        waistToHeightRatio = try container.decodeIfPresent(Double.self, forKey: .waistToHeightRatio)
         height = try container.decodeIfPresent(Double.self, forKey: .height)
         bodyMassIndex = try container.decodeIfPresent(Double.self, forKey: .bodyMassIndex)
         bloodGlucose = try container.decodeIfPresent(Double.self, forKey: .bloodGlucose)
@@ -254,10 +266,16 @@ public extension FitnessAgeMetrics {
                 bodyMassIndex = nil
             case "body_fat":
                 bodyFatPercentage = nil
+                if leanMassIsEstimated == true { leanBodyMass = nil }
+            case "weight":
+                if leanMassIsEstimated == true { leanBodyMass = nil }
             case "lean_mass":
                 leanBodyMass = nil
+            case "waist_to_height_ratio":
+                waistToHeightRatio = nil
             case "height":
                 height = nil
+                waistToHeightRatio = nil
             case "blood_glucose":
                 bloodGlucose = nil
             case "smoking_status":

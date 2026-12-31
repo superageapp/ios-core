@@ -292,7 +292,7 @@ struct FitnessAgeDomainScoringTests {
         #expect(stepsOnly.metricsUsed == 1)
         #expect(stepsAndEnergy.metricsUsed == 2)
         #expect(bloodPressurePair.metricsUsed == 1)
-        #expect(stepsOnly.totalPossibleMetrics == 28)
+        #expect(stepsOnly.totalPossibleMetrics == 29)
     }
 
     @Test("excellent domains do not boost weaker domain scores")

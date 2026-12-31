@@ -632,6 +632,12 @@ enum FitnessAgeScoring {
         return max(0, 100 - deviation * 3)
     }
 
+    /// Ratios outside the supported lower bound provide no observation.
+    static func scoreWaistToHeightRatio(_ ratio: Double) -> Double? {
+        guard ratio.isFinite, ratio >= 0.40 else { return nil }
+        return max(0, 100 - 250 * max(0, ratio - 0.50))
+    }
+
     static func scoreBMI(bodyMassIndex: Double, age: Int) -> Double {
         let idealBMI: Double = 22.0
         let lowerHealthyBMI: Double = age > 65 ? 20.0 : 18.5
